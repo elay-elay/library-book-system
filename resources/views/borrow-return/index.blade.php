@@ -69,64 +69,81 @@
             </div>
 
             {{-- Current Borrowed Books --}}
-            <div class="bg-white p-6 rounded-lg shadow">
-                <h3 class="text-lg font-semibold mb-4">Currently Borrowed Books</h3>
+           <div class="bg-white p-6 rounded-lg shadow">
+    <h3 class="text-lg font-semibold mb-4">Currently Borrowed Books</h3>
 
-                <table class="min-w-full border">
-                    <thead class="bg-gray-100">
-                        <tr>
-                            <th class="border px-4 py-2 text-left">Student</th>
-                            <th class="border px-4 py-2 text-left">Book</th>
-                            <th class="border px-4 py-2 text-left">Borrowed At</th>
-                            <th class="border px-4 py-2 text-left">Due Date</th>
-                            <th class="border px-4 py-2 text-left">Action</th>
-                        </tr>
-                    </thead>
-                    <tbody>
-                        @forelse ($currentBorrows as $transaction)
-                            <tr>
-                                <td class="border px-4 py-2">
-                                    {{ $transaction->student->student_number ?? 'N/A' }} -
-                                    {{ $transaction->student->name ?? 'N/A' }}
-                                </td>
+    <table class="min-w-full border">
+        <thead class="bg-gray-100">
+            <tr>
+                <th class="border px-4 py-2 text-left">Student ID</th>
+                <th class="border px-4 py-2 text-left">Student Name</th>
+                <th class="border px-4 py-2 text-left">Course</th>
+                <th class="border px-4 py-2 text-left">Year / Section</th>
+                <th class="border px-4 py-2 text-left">Book</th>
+                <th class="border px-4 py-2 text-left">Borrowed At</th>
+                <th class="border px-4 py-2 text-left">Due Date</th>
+                <th class="border px-4 py-2 text-left">Remarks</th>
+                <th class="border px-4 py-2 text-left">Action</th>
+            </tr>
+        </thead>
+        <tbody>
+            @forelse ($currentBorrows as $transaction)
+                <tr>
+                    <td class="border px-4 py-2">
+                        {{ $transaction->student->student_number ?? 'N/A' }}
+                    </td>
 
-                                <td class="border px-4 py-2">
-                                    {{ $transaction->book->title }}
-                                </td>
+                    <td class="border px-4 py-2">
+                        {{ $transaction->student->name ?? 'N/A' }}
+                    </td>
 
-                                <td class="border px-4 py-2">
-                                    {{ $transaction->borrowed_at->format('M d, Y h:i A') }}
-                                </td>
+                    <td class="border px-4 py-2">
+                        {{ $transaction->student->course ?? 'N/A' }}
+                    </td>
 
-                                <td class="border px-4 py-2">
-                                    {{ $transaction->due_date ? \Carbon\Carbon::parse($transaction->due_date)->format('M d, Y') : 'N/A' }}
-                                </td>
+                    <td class="border px-4 py-2">
+                        {{ $transaction->student->year_section ?? 'N/A' }}
+                    </td>
 
-                                <td class="border px-4 py-2">
-                                    <form method="POST" action="{{ route('borrow-return.return', $transaction->id) }}">
-                                        @csrf
-                                        <button class="bg-blue-600 text-white px-3 py-1 rounded">
-                                            Return
-                                        </button>
-                                    </form>
-                                </td>
-                            </tr>
-                        @empty
-                            <tr>
-                                <td colspan="5" class="border px-4 py-4 text-center text-gray-500">
-                                    No active borrow records.
-                                </td>
-                            </tr>
-                        @endforelse
-                    </tbody>
-                </table>
+                    <td class="border px-4 py-2">
+                        {{ $transaction->book->title ?? 'N/A' }}
+                    </td>
 
-                {{-- Pagination --}}
-                <div class="mt-4">
-                    {{ $currentBorrows->links() }}
-                </div>
-            </div>
+                    <td class="border px-4 py-2">
+                        {{ $transaction->borrowed_at->format('M d, Y h:i A') }}
+                    </td>
 
+                    <td class="border px-4 py-2">
+                        {{ $transaction->due_date ? \Carbon\Carbon::parse($transaction->due_date)->format('M d, Y') : 'N/A' }}
+                    </td>
+
+                    <td class="border px-4 py-2">
+                        {{ $transaction->remarks ?? 'N/A' }}
+                    </td>
+
+                    <td class="border px-4 py-2">
+                        <form method="POST" action="{{ route('borrow-return.return', $transaction->id) }}">
+                            @csrf
+                            <button class="bg-blue-600 text-white px-3 py-1 rounded">
+                                Return
+                            </button>
+                        </form>
+                    </td>
+                </tr>
+            @empty
+                <tr>
+                    <td colspan="9" class="border px-4 py-4 text-center text-gray-500">
+                        No active borrow records.
+                    </td>
+                </tr>
+            @endforelse
+        </tbody>
+    </table>
+
+    <div class="mt-4">
+        {{ $currentBorrows->links() }}
+    </div>
+</div>
         </div>
     </div>
 </x-app-layout>

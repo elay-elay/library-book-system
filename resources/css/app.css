@@ -1,3 +1,263 @@
 @tailwind base;
 @tailwind components;
 @tailwind utilities;
+
+[x-cloak] {
+    display: none !important;
+}
+
+@layer base {
+    html {
+        scroll-behavior: smooth;
+    }
+
+    body {
+        @apply min-h-screen antialiased;
+        background: #c3c8c4;
+        color: #052e16;
+    }
+
+    .dark body {
+        background: #02140b;
+        color: #c3c8c4;
+    }
+}
+
+@layer components {
+    .page-shell {
+        @apply min-h-screen transition-colors duration-300;
+        background:
+            radial-gradient(circle at top left, rgba(250, 204, 21, 0.16), transparent 32%),
+            linear-gradient(135deg, #f0fdf4 0%, #ffffff 45%, #dcfce7 100%);
+    }
+
+    .dark .page-shell {
+        background:
+            radial-gradient(circle at top left, rgba(250, 204, 21, 0.10), transparent 28%),
+            linear-gradient(135deg, #02140b 0%, #052e16 55%, #064e3b 100%);
+    }
+
+    .page-container {
+        @apply mx-auto w-full max-w-7xl px-4 py-6 sm:px-6 lg:px-8;
+    }
+
+    .page-title {
+        @apply text-2xl font-black tracking-tight dark:text-white;
+        color: #052e16;
+    }
+
+    .page-subtitle {
+        @apply mt-1 text-sm dark:text-green-100;
+        color: #4b5563;
+    }
+
+    .gc-card {
+        @apply rounded-2xl border p-6 shadow-sm transition duration-300;
+        background: rgba(255, 255, 255, 0.92);
+        border-color: #bbf7d0;
+    }
+
+    .dark .gc-card {
+        background: rgba(6, 78, 59, 0.72);
+        border-color: rgba(187, 247, 208, 0.18);
+    }
+
+    .stat-card {
+        @apply rounded-2xl border p-6 shadow-sm transition duration-300 hover:-translate-y-1 hover:shadow-md;
+        background: rgba(255, 255, 255, 0.94);
+        border-color: #bbf7d0;
+    }
+
+    .dark .stat-card {
+        background: rgba(6, 78, 59, 0.76);
+        border-color: rgba(187, 247, 208, 0.20);
+    }
+
+    .stat-label {
+        @apply text-sm font-bold uppercase tracking-wide;
+        color: #166534;
+    }
+
+    .dark .stat-label {
+        color: #bbf7d0;
+    }
+
+    .stat-value {
+        @apply mt-2 text-4xl font-black tracking-tight;
+        color: #052e16;
+    }
+
+    .dark .stat-value {
+        color: #ffffff;
+    }
+
+    .btn {
+        @apply inline-flex items-center justify-center rounded-xl px-4 py-2.5 text-sm font-black transition duration-200 focus:outline-none focus:ring-2 focus:ring-offset-2;
+    }
+
+    .btn-primary {
+        @apply btn text-white;
+        background: #166534;
+    }
+
+    .btn-primary:hover {
+        background: #14532d;
+    }
+
+    .btn-success {
+        @apply btn text-white;
+        background: #15803d;
+    }
+
+    .btn-success:hover {
+        background: #166534;
+    }
+
+    .btn-dark {
+        @apply btn text-white;
+        background: #052e16;
+    }
+
+    .btn-dark:hover {
+        background: #02140b;
+    }
+
+    .btn-gold {
+        @apply btn;
+        background: #facc15;
+        color: #052e16;
+    }
+
+    .btn-gold:hover {
+        background: #eab308;
+    }
+
+    .btn-soft {
+        @apply btn border;
+        background: #ffffff;
+        border-color: #bbf7d0;
+        color: #166534;
+    }
+
+    .btn-soft:hover {
+        background: #dcfce7;
+    }
+
+    .dark .btn-soft {
+        background: rgba(6, 78, 59, 0.80);
+        border-color: rgba(187, 247, 208, 0.20);
+        color: #dcfce7;
+    }
+
+    .dark .btn-soft:hover {
+        background: rgba(20, 83, 45, 0.95);
+    }
+
+    .table-card {
+        @apply overflow-hidden rounded-2xl border shadow-sm;
+        background: rgba(255, 255, 255, 0.94);
+        border-color: #bbf7d0;
+    }
+
+    .dark .table-card {
+        background: rgba(6, 78, 59, 0.76);
+        border-color: rgba(187, 247, 208, 0.18);
+    }
+
+    .table-wrapper {
+        @apply w-full overflow-x-auto;
+    }
+
+    .data-table {
+        @apply min-w-full divide-y;
+        border-color: #bbf7d0;
+    }
+
+    .data-table thead {
+        background: #dcfce7;
+    }
+
+    .dark .data-table thead {
+        background: rgba(20, 83, 45, 0.95);
+    }
+
+    .data-table th {
+        @apply whitespace-nowrap px-6 py-4 text-left text-xs font-black uppercase tracking-wider;
+        color: #166534;
+    }
+
+    .dark .data-table th {
+        color: #dcfce7;
+    }
+
+    .data-table td {
+        @apply whitespace-nowrap px-6 py-4 text-sm;
+        color: #14532d;
+    }
+
+    .dark .data-table td {
+        color: #ecfdf5;
+    }
+
+    .form-card {
+        @apply w-full max-w-md rounded-3xl border p-8 shadow-xl;
+        background: rgba(255, 255, 255, 0.95);
+        border-color: #bbf7d0;
+    }
+
+    .dark .form-card {
+        background: rgba(6, 78, 59, 0.90);
+        border-color: rgba(187, 247, 208, 0.20);
+    }
+
+    .input-label {
+        @apply text-sm font-black;
+        color: #14532d;
+    }
+
+    .dark .input-label {
+        color: #dcfce7;
+    }
+
+    .input-field {
+        @apply mt-1 block w-full rounded-xl shadow-sm;
+        border-color: #86efac;
+        background: #ffffff;
+        color: #052e16;
+    }
+
+    .input-field:focus {
+        border-color: #15803d;
+        box-shadow: 0 0 0 2px rgba(34, 197, 94, 0.28);
+    }
+
+    .dark .input-field {
+        border-color: rgba(187, 247, 208, 0.30);
+        background: #052e16;
+        color: #ffffff;
+    }
+
+    .nav-item {
+        @apply inline-flex items-center rounded-xl px-3 py-2 text-sm font-black transition;
+        color: #166534;
+    }
+
+    .nav-item:hover {
+        background: #dcfce7;
+        color: #052e16;
+    }
+
+    .dark .nav-item {
+        color: #dcfce7;
+    }
+
+    .dark .nav-item:hover {
+        background: rgba(187, 247, 208, 0.12);
+        color: #ffffff;
+    }
+
+    .nav-item-active {
+        background: #166534;
+        color: white !important;
+    }
+}

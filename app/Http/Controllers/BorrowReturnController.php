@@ -56,14 +56,15 @@ class BorrowReturnController extends Controller
             ]);
         }
 
-        BorrowTransaction::create([
-            'student_id' => $student->id,
-            'book_id' => $book->id,
-            'borrowed_at' => now(),
-            'due_date' => $request->due_date ?: null,
-            'remarks' => $request->remarks,
-            'status' => 'borrowed',
-        ]);
+BorrowTransaction::create([
+    'student_id' => $student->id,
+    'book_id' => $book->id,
+    'processed_by' => auth()->id(),
+    'borrowed_at' => now(),
+    'due_date' => $request->due_date ?: null,
+    'remarks' => $request->remarks,
+    'status' => 'borrowed',
+]);
 
         $book->decrement('available_quantity');
 

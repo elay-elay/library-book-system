@@ -1,39 +1,86 @@
 <x-guest-layout>
-    <form method="POST" action="{{ route('password.store') }}">
-        @csrf
+    @php
+        $appName = config('app.name');
 
-        <!-- Password Reset Token -->
-        <input type="hidden" name="token" value="{{ $request->route('token') }}">
+        $brandInitials = collect(explode(' ', $appName))
+            ->filter()
+            ->take(2)
+            ->map(fn ($word) => strtoupper(substr($word, 0, 1)))
+            ->implode('');
+    @endphp
 
-        <!-- Email Address -->
-        <div>
-            <x-input-label for="email" :value="__('Email')" />
-            <x-text-input id="email" class="block mt-1 w-full" type="email" name="email" :value="old('email', $request->email)" required autofocus autocomplete="username" />
-            <x-input-error :messages="$errors->get('email')" class="mt-2" />
+    <div class="page-shell flex min-h-screen items-center justify-center px-4 py-10">
+        <div class="form-card">
+            <div class="mb-8 text-center">
+                <div class="mx-auto mb-4 flex h-20 w-20 items-center justify-center rounded-3xl bg-green-800 text-3xl font-black text-white shadow-lg ring-4 ring-yellow-300/70">
+                    {{ $brandInitials }}
+                </div>
+
+                <h1 class="text-3xl font-black tracking-tight text-green-950 dark:text-white">
+                    Reset Password
+                </h1>
+
+                <p class="mt-2 text-sm font-medium text-green-700 dark:text-green-100">
+                    Create a new password for your account.
+                </p>
+            </div>
+
+            <form method="POST" action="{{ route('password.store') }}" class="space-y-5">
+                @csrf
+
+                <input type="hidden" name="token" value="{{ $request->route('token') }}">
+
+                <div>
+                    <label for="email" class="input-label">Email</label>
+
+                    <input
+                        id="email"
+                        class="input-field"
+                        type="email"
+                        name="email"
+                        value="{{ old('email', $request->email) }}"
+                        required
+                        autofocus
+                        autocomplete="username"
+                    >
+
+                    <x-input-error :messages="$errors->get('email')" class="mt-2" />
+                </div>
+
+                <div>
+                    <label for="password" class="input-label">Password</label>
+
+                    <input
+                        id="password"
+                        class="input-field"
+                        type="password"
+                        name="password"
+                        required
+                        autocomplete="new-password"
+                    >
+
+                    <x-input-error :messages="$errors->get('password')" class="mt-2" />
+                </div>
+
+                <div>
+                    <label for="password_confirmation" class="input-label">Confirm Password</label>
+
+                    <input
+                        id="password_confirmation"
+                        class="input-field"
+                        type="password"
+                        name="password_confirmation"
+                        required
+                        autocomplete="new-password"
+                    >
+
+                    <x-input-error :messages="$errors->get('password_confirmation')" class="mt-2" />
+                </div>
+
+                <button type="submit" class="btn-primary w-full">
+                    Reset Password
+                </button>
+            </form>
         </div>
-
-        <!-- Password -->
-        <div class="mt-4">
-            <x-input-label for="password" :value="__('Password')" />
-            <x-text-input id="password" class="block mt-1 w-full" type="password" name="password" required autocomplete="new-password" />
-            <x-input-error :messages="$errors->get('password')" class="mt-2" />
-        </div>
-
-        <!-- Confirm Password -->
-        <div class="mt-4">
-            <x-input-label for="password_confirmation" :value="__('Confirm Password')" />
-
-            <x-text-input id="password_confirmation" class="block mt-1 w-full"
-                                type="password"
-                                name="password_confirmation" required autocomplete="new-password" />
-
-            <x-input-error :messages="$errors->get('password_confirmation')" class="mt-2" />
-        </div>
-
-        <div class="flex items-center justify-end mt-4">
-            <x-primary-button>
-                {{ __('Reset Password') }}
-            </x-primary-button>
-        </div>
-    </form>
+    </div>
 </x-guest-layout>

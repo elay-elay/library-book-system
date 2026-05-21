@@ -6,11 +6,15 @@ use Closure;
 use Illuminate\Http\Request;
 use Symfony\Component\HttpFoundation\Response;
 
-class CheckStaffRole
+class CheckRole
 {
-    public function handle(Request $request, Closure $next): Response
+    public function handle(Request $request, Closure $next, ...$roles): Response
     {
-        if (!auth()->check() || auth()->user()->role !== 'staff') {
+        if (! auth()->check()) {
+            return redirect()->route('login');
+        }
+
+        if (! in_array(auth()->user()->role, $roles, true)) {
             abort(403, 'Unauthorized');
         }
 

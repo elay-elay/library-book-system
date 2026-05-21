@@ -1,56 +1,111 @@
-<nav x-data="{ open: false }" class="bg-white border-b border-gray-100">
-    @php
-        $isStudent = auth()->user()->role === 'student';
+<nav x-data="{ open: false }" class="sticky top-0 z-50 border-b border-green-200 bg-white/90 backdrop-blur dark:border-green-900/60 dark:bg-green-950/90">
+@php
+    $user = auth()->user();
+    $isAdmin = $user->role === 'admin';
 
-        $homeRoute = $isStudent ? 'student.dashboard' : 'dashboard';
+    $appName = config('app.name');
 
-        $navLinks = $isStudent
-            ? [
-                ['label' => 'Dashboard', 'route' => 'student.dashboard', 'active' => 'student.dashboard'],
-                ['label' => 'Books', 'route' => 'student.books', 'active' => 'student.books'],
-                ['label' => 'My History', 'route' => 'student.history', 'active' => 'student.history'],
-            ]
-            : [
-                ['label' => 'Dashboard', 'route' => 'dashboard', 'active' => 'dashboard'],
-                ['label' => 'Books', 'route' => 'books.index', 'active' => 'books.*'],
-                ['label' => 'Borrow / Return', 'route' => 'borrow-return.index', 'active' => 'borrow-return.*'],
-                ['label' => 'History', 'route' => 'history.index', 'active' => 'history.*'],
-            ];
-    @endphp
+    $brandInitials = collect(explode(' ', $appName))
+        ->filter()
+        ->take(2)
+        ->map(fn ($word) => strtoupper(substr($word, 0, 1)))
+        ->implode('');
 
-    <!-- Primary Navigation Menu -->
-    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-        <div class="flex justify-between h-16">
-            <div class="flex">
-                <!-- Logo -->
-                <div class="shrink-0 flex items-center">
-                    <a href="{{ route($homeRoute) }}">
-                        <x-application-logo class="block h-9 w-auto fill-current text-gray-800" />
-                    </a>
-                </div>
+    $homeRoute = $isAdmin ? 'admin.dashboard' : 'librarian.dashboard';
 
-                <!-- Navigation Links -->
-                <div class="hidden space-x-8 sm:-my-px sm:ms-10 sm:flex">
-                    @foreach ($navLinks as $link)
-                        <x-nav-link :href="route($link['route'])" :active="request()->routeIs($link['active'])">
-                            {{ __($link['label']) }}
-                        </x-nav-link>
-                    @endforeach
+    $navLinks = $isAdmin
+        ? [
+            ['label' => 'Admin Portal', 'route' => 'admin.dashboard', 'active' => 'admin.dashboard'],
+            ['label' => 'Users', 'route' => 'admin.users.index', 'active' => 'admin.users.*'],
+            ['label' => 'Books', 'route' => 'books.index', 'active' => 'books.*'],
+            ['label' => 'Borrow / Return', 'route' => 'borrow-return.index', 'active' => 'borrow-return.*'],
+            ['label' => 'History', 'route' => 'history.index', 'active' => 'history.*'],
+        ]
+        : [
+            ['label' => 'Dashboard', 'route' => 'librarian.dashboard', 'active' => 'librarian.dashboard'],
+            ['label' => 'Books', 'route' => 'books.index', 'active' => 'books.*'],
+            ['label' => 'Borrow / Return', 'route' => 'borrow-return.index', 'active' => 'borrow-return.*'],
+            ['label' => 'History', 'route' => 'history.index', 'active' => 'history.*'],
+        ];
+@endphp
+
+    <div class="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
+        <div class="flex min-h-20 flex-col gap-4 py-4 md:flex-row md:items-center md:justify-between md:py-0">
+            <div class="flex items-center justify-between">
+                <a href="{{ route($homeRoute) }}" class="flex items-center gap-3">
+                    <div class="flex h-12 w-12 items-center justify-center rounded-2xl bg-green-800 text-lg font-black text-white shadow-sm ring-2 ring-yellow-300">
+                        {{ $brandInitials }}
+                    </div>
+
+                    <div>
+                        <p class="text-sm font-black text-green-950 dark:text-white">
+                            {{ $appName }}
+                        </p>
+                    </div>
+                </a>
+
+                <div class="flex items-center gap-2 md:hidden">
+                    <button
+                        type="button"
+                        onclick="
+                            document.documentElement.classList.toggle('dark');
+                            localStorage.setItem('darkMode', document.documentElement.classList.contains('dark'));
+                        "
+                        class="btn-soft"
+                    >
+                        Theme
+                    </button>
+
+                    <button
+                        @click="open = !open"
+                        class="inline-flex items-center justify-center rounded-xl border border-green-200 bg-white p-2 text-green-800 transition hover:bg-green-50 dark:border-green-800 dark:bg-green-950 dark:text-green-100 dark:hover:bg-green-900"
+                    >
+                        <svg class="h-6 w-6" stroke="currentColor" fill="none" viewBox="0 0 24 24">
+                            <path :class="{ 'hidden': open, 'inline-flex': !open }" class="inline-flex" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16M4 18h16" />
+                            <path :class="{ 'hidden': !open, 'inline-flex': open }" class="hidden" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12" />
+                        </svg>
+                    </button>
                 </div>
             </div>
 
-            <!-- Settings Dropdown -->
-            <div class="hidden sm:flex sm:items-center sm:ms-6">
+            <div class="hidden md:flex md:items-center md:gap-2">
+                @foreach ($navLinks as $link)
+                    <a href="{{ route($link['route']) }}"
+                       class="nav-item {{ request()->routeIs($link['active']) ? 'nav-item-active' : '' }}">
+                        {{ __($link['label']) }}
+                    </a>
+                @endforeach
+            </div>
+
+            <div class="hidden md:flex md:items-center md:gap-3">
+                <button
+                    type="button"
+                    onclick="
+                        document.documentElement.classList.toggle('dark');
+                        localStorage.setItem('darkMode', document.documentElement.classList.contains('dark'));
+                    "
+                    class="btn-soft"
+                >
+                   ☼
+                </button>
+
+                <div class="text-right">
+                    <p class="text-sm font-black text-green-950 dark:text-white">
+                        {{ $user->name }}
+                    </p>
+                    <p class="text-xs font-medium text-green-700 dark:text-green-100">
+                        {{ ucfirst($user->role) }}
+                    </p>
+                </div>
+
                 <x-dropdown align="right" width="48">
                     <x-slot name="trigger">
-                        <button class="inline-flex items-center px-3 py-2 border border-transparent text-sm leading-4 font-medium rounded-md text-gray-500 bg-white hover:text-gray-700 focus:outline-none transition ease-in-out duration-150">
-                            <div>{{ Auth::user()->name }}</div>
+                        <button class="inline-flex items-center rounded-xl border border-green-200 bg-white px-3 py-2 text-sm font-black text-green-800 transition hover:bg-green-50 dark:border-green-800 dark:bg-green-950 dark:text-green-100 dark:hover:bg-green-900">
+                            <span>Account</span>
 
-                            <div class="ms-1">
-                                <svg class="fill-current h-4 w-4" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 20 20">
-                                    <path fill-rule="evenodd" d="M5.293 7.293a1 1 0 011.414 0L10 10.586l3.293-3.293a1 1 0 111.414 1.414l-4 4a1 1 0 01-1.414 0l-4-4a1 1 0 010-1.414z" clip-rule="evenodd" />
-                                </svg>
-                            </div>
+                            <svg class="ms-2 h-4 w-4 fill-current" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 20 20">
+                                <path fill-rule="evenodd" d="M5.293 7.293a1 1 0 011.414 0L10 10.586l3.293-3.293a1 1 0 111.414 1.414l-4 4a1 1 0 01-1.414 0l-4-4a1 1 0 010-1.414z" clip-rule="evenodd" />
+                            </svg>
                         </button>
                     </x-slot>
 
@@ -70,49 +125,46 @@
                     </x-slot>
                 </x-dropdown>
             </div>
-
-            <!-- Hamburger -->
-            <div class="-me-2 flex items-center sm:hidden">
-                <button @click="open = ! open" class="inline-flex items-center justify-center p-2 rounded-md text-gray-400 hover:text-gray-500 hover:bg-gray-100 focus:outline-none focus:bg-gray-100 focus:text-gray-500 transition duration-150 ease-in-out">
-                    <svg class="h-6 w-6" stroke="currentColor" fill="none" viewBox="0 0 24 24">
-                        <path :class="{ 'hidden': open, 'inline-flex': !open }" class="inline-flex" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16M4 18h16" />
-                        <path :class="{ 'hidden': !open, 'inline-flex': open }" class="hidden" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12" />
-                    </svg>
-                </button>
-            </div>
-        </div>
-    </div>
-
-    <!-- Responsive Navigation Menu -->
-    <div :class="{ 'block': open, 'hidden': !open }" class="hidden sm:hidden">
-        <div class="pt-2 pb-3 space-y-1">
-            @foreach ($navLinks as $link)
-                <x-responsive-nav-link :href="route($link['route'])" :active="request()->routeIs($link['active'])">
-                    {{ __($link['label']) }}
-                </x-responsive-nav-link>
-            @endforeach
         </div>
 
-        <!-- Responsive Settings Options -->
-        <div class="pt-4 pb-1 border-t border-gray-200">
-            <div class="px-4">
-                <div class="font-medium text-base text-gray-800">{{ Auth::user()->name }}</div>
-                <div class="font-medium text-sm text-gray-500">{{ Auth::user()->email }}</div>
+        <div :class="{ 'block': open, 'hidden': !open }" class="hidden border-t border-green-100 pb-4 pt-4 md:hidden dark:border-green-900/60">
+            <div class="grid gap-2">
+                @foreach ($navLinks as $link)
+                    <a href="{{ route($link['route']) }}"
+                       class="rounded-xl px-4 py-3 text-sm font-black transition
+                        {{ request()->routeIs($link['active'])
+                            ? 'bg-green-800 text-white'
+                            : 'bg-white text-green-800 hover:bg-green-50 dark:bg-green-950 dark:text-green-100 dark:hover:bg-green-900'
+                        }}">
+                        {{ __($link['label']) }}
+                    </a>
+                @endforeach
             </div>
 
-            <div class="mt-3 space-y-1">
-                <x-responsive-nav-link :href="route('profile.edit')">
-                    {{ __('Profile') }}
-                </x-responsive-nav-link>
+            <div class="mt-4 rounded-2xl border border-green-200 bg-green-50 p-4 dark:border-green-900/60 dark:bg-green-900/40">
+                <p class="text-sm font-black text-green-950 dark:text-white">
+                    {{ $user->name }}
+                </p>
+                <p class="text-xs font-medium text-green-700 dark:text-green-100">
+                    {{ $user->email }}
+                </p>
+                <p class="text-xs font-bold text-green-700 dark:text-green-100">
+                    {{ ucfirst($user->role) }}
+                </p>
 
-                <form method="POST" action="{{ route('logout') }}">
-                    @csrf
+                <div class="mt-3 grid gap-2">
+                    <a href="{{ route('profile.edit') }}" class="btn-soft">
+                        Profile
+                    </a>
 
-                    <x-responsive-nav-link :href="route('logout')"
-                        onclick="event.preventDefault(); this.closest('form').submit();">
-                        {{ __('Log Out') }}
-                    </x-responsive-nav-link>
-                </form>
+                    <form method="POST" action="{{ route('logout') }}">
+                        @csrf
+
+                        <button type="submit" class="btn-dark w-full">
+                            Log Out
+                        </button>
+                    </form>
+                </div>
             </div>
         </div>
     </div>

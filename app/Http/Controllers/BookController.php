@@ -35,11 +35,26 @@ class BookController extends Controller
 
     public function store(Request $request): RedirectResponse
     {
+        $request->merge([
+            'title' => trim((string) $request->title),
+            'author' => preg_replace('/\s+/', ' ', trim((string) $request->author)),
+            'isbn' => preg_replace('/\s+/', ' ', trim((string) $request->isbn)),
+        ]);
+
         $validated = $request->validate([
-            'title' => 'required|string|max:255',
-            'author' => 'required|string|max:255',
-            'isbn' => 'required|string|max:50|unique:books,isbn',
-            'quantity' => 'required|integer|min:1',
+            'title' => ['required', 'string', 'max:255'],
+            'author' => ['required', 'string', 'min:2', 'max:255', "regex:/^[\\p{L}\\s\\-.']+$/u", "not_regex:/^[\\s\\-.']+$/u"],
+            'isbn' => ['required', 'string', 'regex:/^[\d\s\-]+$/', 'min:10', 'max:50', 'unique:books,isbn'],
+            'quantity' => ['required', 'integer', 'min:1'],
+        ], [
+            'author.required' => 'Please enter the author name.',
+            'author.regex' => 'Author name may only contain letters, spaces, hyphens, periods, and apostrophes.',
+            'author.not_regex' => 'Please enter a valid author name.',
+            'author.min' => 'Author name must be at least 2 characters.',
+            'isbn.required' => 'Please enter the ISBN.',
+            'isbn.regex' => 'ISBN must contain only digits, spaces, and hyphens.',
+            'isbn.min' => 'ISBN must be at least 10 characters.',
+            'isbn.max' => 'ISBN must not exceed 50 characters.',
         ]);
 
         $validated['available_quantity'] = $validated['quantity'];
@@ -56,11 +71,26 @@ class BookController extends Controller
 
     public function update(Request $request, Book $book): RedirectResponse
     {
+        $request->merge([
+            'title' => trim((string) $request->title),
+            'author' => preg_replace('/\s+/', ' ', trim((string) $request->author)),
+            'isbn' => preg_replace('/\s+/', ' ', trim((string) $request->isbn)),
+        ]);
+
         $validated = $request->validate([
-            'title' => 'required|string|max:255',
-            'author' => 'required|string|max:255',
-            'isbn' => 'required|string|max:50|unique:books,isbn,' . $book->id,
-            'quantity' => 'required|integer|min:1',
+            'title' => ['required', 'string', 'max:255'],
+            'author' => ['required', 'string', 'min:2', 'max:255', "regex:/^[\\p{L}\\s\\-.']+$/u", "not_regex:/^[\\s\\-.']+$/u"],
+            'isbn' => ['required', 'string', 'regex:/^[\d\s\-]+$/', 'min:10', 'max:50', 'unique:books,isbn,'.$book->id],
+            'quantity' => ['required', 'integer', 'min:1'],
+        ], [
+            'author.required' => 'Please enter the author name.',
+            'author.regex' => 'Author name may only contain letters, spaces, hyphens, periods, and apostrophes.',
+            'author.not_regex' => 'Please enter a valid author name.',
+            'author.min' => 'Author name must be at least 2 characters.',
+            'isbn.required' => 'Please enter the ISBN.',
+            'isbn.regex' => 'ISBN must contain only digits, spaces, and hyphens.',
+            'isbn.min' => 'ISBN must be at least 10 characters.',
+            'isbn.max' => 'ISBN must not exceed 50 characters.',
         ]);
 
         $borrowedCopies = $book->quantity - $book->available_quantity;

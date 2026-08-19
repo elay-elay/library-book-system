@@ -25,6 +25,8 @@
                 name="name"
                 type="text"
                 :value="old('name', $user->name)"
+                pattern="[\p{L}\s\-.']+"
+                title="Only letters, spaces, hyphens, periods, and apostrophes are allowed."
                 required
                 autofocus
                 autocomplete="name"

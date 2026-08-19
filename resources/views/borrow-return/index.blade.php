@@ -30,6 +30,8 @@
                         name="student_name"
                         value="{{ old('student_name') }}"
                         class="input-field"
+                        pattern="[\p{L}\s\-.']+"
+                        title="Only letters, spaces, hyphens, periods, and apostrophes are allowed."
                         required
                     >
                 </div>

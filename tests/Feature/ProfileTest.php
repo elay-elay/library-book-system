@@ -43,6 +43,63 @@ class ProfileTest extends TestCase
         $this->assertNull($user->email_verified_at);
     }
 
+    public function test_profile_update_rejects_name_with_numbers(): void
+    {
+        $user = User::factory()->create();
+
+        $response = $this
+            ->actingAs($user)
+            ->patch('/profile', [
+                'name' => 'John123',
+                'email' => $user->email,
+            ]);
+
+        $response->assertSessionHasErrors('name');
+    }
+
+    public function test_profile_update_rejects_name_with_special_characters(): void
+    {
+        $user = User::factory()->create();
+
+        $response = $this
+            ->actingAs($user)
+            ->patch('/profile', [
+                'name' => 'John@Doe',
+                'email' => $user->email,
+            ]);
+
+        $response->assertSessionHasErrors('name');
+    }
+
+    public function test_profile_update_rejects_empty_name(): void
+    {
+        $user = User::factory()->create();
+
+        $response = $this
+            ->actingAs($user)
+            ->patch('/profile', [
+                'name' => '',
+                'email' => $user->email,
+            ]);
+
+        $response->assertSessionHasErrors('name');
+    }
+
+    public function test_profile_update_normalizes_name_spaces(): void
+    {
+        $user = User::factory()->create();
+
+        $response = $this
+            ->actingAs($user)
+            ->patch('/profile', [
+                'name' => '  Juan   Dela   Cruz  ',
+                'email' => $user->email,
+            ]);
+
+        $response->assertSessionHasNoErrors();
+        $this->assertSame('Juan Dela Cruz', $user->refresh()->name);
+    }
+
     public function test_email_verification_status_is_unchanged_when_the_email_address_is_unchanged(): void
     {
         $user = User::factory()->create();

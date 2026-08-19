@@ -18,7 +18,7 @@
 
                 <div>
                     <label class="mb-2 block text-sm font-black text-green-950 dark:text-white">Name</label>
-                    <input name="name" value="{{ old('name', $user->name) }}" required class="w-full rounded-xl border border-green-200 bg-white px-4 py-3 text-green-950 dark:border-green-800 dark:bg-green-950 dark:text-white">
+                    <input name="name" value="{{ old('name', $user->name) }}" pattern="[\p{L}\s\-.']+" title="Only letters, spaces, hyphens, periods, and apostrophes are allowed." required class="w-full rounded-xl border border-green-200 bg-white px-4 py-3 text-green-950 dark:border-green-800 dark:bg-green-950 dark:text-white">
                     @error('name')
                         <p class="mt-1 text-sm font-bold text-red-500">{{ $message }}</p>
                     @enderror

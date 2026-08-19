@@ -27,11 +27,20 @@ class UserController extends Controller
 
     public function store(Request $request)
     {
+        $request->merge([
+            'name' => preg_replace('/\s+/', ' ', trim((string) $request->name)),
+        ]);
+
         $request->validate([
-            'name' => ['required', 'string', 'max:255'],
+            'name' => ['required', 'string', 'min:2', 'max:255', "regex:/^[\\p{L}\\s\\-.']+$/u", "not_regex:/^[\\s\\-.']+$/u"],
             'email' => ['required', 'email', 'max:255', 'unique:users,email'],
             'role' => ['required', Rule::in(['admin', 'librarian'])],
             'password' => ['required', 'confirmed', Rules\Password::defaults()],
+        ], [
+            'name.required' => 'Please enter the user name.',
+            'name.regex' => 'Name may only contain letters, spaces, hyphens, periods, and apostrophes.',
+            'name.not_regex' => 'Please enter a valid name.',
+            'name.min' => 'Name must be at least 2 characters.',
         ]);
 
         User::create([
@@ -61,8 +70,12 @@ class UserController extends Controller
             abort(404);
         }
 
+        $request->merge([
+            'name' => preg_replace('/\s+/', ' ', trim((string) $request->name)),
+        ]);
+
         $request->validate([
-            'name' => ['required', 'string', 'max:255'],
+            'name' => ['required', 'string', 'min:2', 'max:255', "regex:/^[\\p{L}\\s\\-.']+$/u", "not_regex:/^[\\s\\-.']+$/u"],
             'email' => [
                 'required',
                 'email',
@@ -71,6 +84,11 @@ class UserController extends Controller
             ],
             'role' => ['required', Rule::in(['admin', 'librarian'])],
             'password' => ['nullable', 'confirmed', Rules\Password::defaults()],
+        ], [
+            'name.required' => 'Please enter the user name.',
+            'name.regex' => 'Name may only contain letters, spaces, hyphens, periods, and apostrophes.',
+            'name.not_regex' => 'Please enter a valid name.',
+            'name.min' => 'Name must be at least 2 characters.',
         ]);
 
         $data = [

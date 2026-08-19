@@ -37,6 +37,8 @@
                         type="text"
                         name="name"
                         value="{{ old('name') }}"
+                        pattern="[\p{L}\s\-.']+"
+                        title="Only letters, spaces, hyphens, periods, and apostrophes are allowed."
                         required
                         autofocus
                         autocomplete="name"

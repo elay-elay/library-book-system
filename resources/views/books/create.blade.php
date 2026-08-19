@@ -33,6 +33,8 @@
                         name="author"
                         value="{{ old('author') }}"
                         class="input-field"
+                        pattern="[\p{L}\s\-.']+"
+                        title="Only letters, spaces, hyphens, periods, and apostrophes are allowed."
                         required
                     >
                 </div>
@@ -45,6 +47,10 @@
                         name="isbn"
                         value="{{ old('isbn') }}"
                         class="input-field"
+                        pattern="[\d\s\-]+"
+                        minlength="10"
+                        maxlength="50"
+                        title="ISBN must contain only digits, spaces, and hyphens."
                     >
                 </div>
 
